@@ -64,7 +64,7 @@ fields before fetching anything — the workflow hardcodes no repo name:
   "repository": "Maikoru/dotnet-library-preset",
   "ref": "<preset commit sha>",
   "managed": [
-    { "path": "Directory.Build.props", "action": "import-and-keep-identity" },
+    { "path": "Directory.Build.props", "mode": "import-and-keep-identity" },
     { "path": ".editorconfig", "mode": "prefix", "repoSectionMarker": "# --- repo rules ---" },
     { "path": ".github/workflows/ci-light.yml", "mode": "exact",
       "params": { "OS": "windows-latest", "TEST_CMD": "dotnet test -c Release --no-build" } }
@@ -97,9 +97,13 @@ The preset is pre-1.0. Breaking changes ship freely before 1.0 of anything
 adopting it, and each one carries a migration note in the update commit, so a
 preset bump is never a silent rebuild of convention.
 
-## Reference consumer
+## The vendored contract
 
-Tailored adopted this preset first, as its source: its vendoring commit is the
-worked example of the pin above, and its CI is what the templates must be able
-to express. A rule that cannot be applied to the repo it came from is not
-ready to be imposed on the next one.
+This file is vendored byte-identical into every consumer, so the table above
+is a promise each repo makes as its own: every managed file maps to a gate
+that runs against the pin, the hygiene floor (LICENSE, THIRD-PARTY-NOTICES.md,
+a CHANGELOG.md with an `[Unreleased]` heading) is existence-checked by the
+same `-Check` pass, and anything enforced lighter than CI says so in place
+rather than quietly downgrading. A rule that cannot hold where it was written
+is not ready to be imposed elsewhere; adoption proof lives in each consumer's
+own vendoring commit, not here.
