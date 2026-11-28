@@ -1,0 +1,44 @@
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+indent_style = space
+indent_size = 4
+
+[*.{json,yml,yaml,props,targets,csproj,slnx,xml}]
+indent_size = 2
+
+[*.md]
+trim_trailing_whitespace = false
+
+[*.cs]
+# file_scoped/braces/accessibility-modifiers are promoted to error, not
+# suggestion: with EnforceCodeStyleInBuild=true the PREFERENCE severity decides
+# the diagnostic severity for style rules, so a :suggestion here would silently
+# neutralize any dotnet_diagnostic.IDExxxx promotion. The codebase follows all
+# three 100% today; error means new code cannot drift. Verified by temporarily
+# converting ThemeKeys.cs to a block namespace: the Release build fails on it.
+csharp_style_namespace_declarations = file_scoped:error
+csharp_prefer_braces = true:error
+dotnet_style_require_accessibility_modifiers = always:error
+dotnet_sort_system_directives_first = true
+csharp_style_var_for_built_in_types = true:suggestion
+csharp_style_var_when_type_is_apparent = true:suggestion
+
+# ── Analyzer severities (packages declared in Preset.Build.props) ──
+# Policy: a rule is silenced only with a stated reason; rules that earn their
+# keep stay on. MA0006 stays enforced: culture-sensitive string comparison is
+# a defect class in this library family, not a preference.
+
+# TUnit's idioms are not the library's: one-awaited test methods stay
+# async (AsyncFixer01), asserts need no ConfigureAwait (MA0004), and seeded
+# Random is the reproducibility mechanism of the fuzz tests, not entropy (S2245).
+[tests/**/*.cs]
+dotnet_diagnostic.AsyncFixer01.severity = none
+dotnet_diagnostic.MA0004.severity = none
+dotnet_diagnostic.S2245.severity = none
+
+# --- repo rules ---

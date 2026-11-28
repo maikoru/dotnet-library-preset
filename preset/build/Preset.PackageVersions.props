@@ -1,0 +1,25 @@
+<Project>
+  <!-- Central versions for every package Preset.Build.props references.
+       A consumer repo imports this file from its own Directory.Packages.props
+       so the shared analyzer/tool set is versioned in exactly one place;
+       repo-specific dependencies keep their own PackageVersion items in the
+       repo's file. Bumping a version here is part of a preset update, so the
+       diff lands in one reviewed commit. -->
+  <PropertyGroup>
+    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Release tooling: computes the version from git tags at build time. -->
+    <PackageVersion Include="MinVer" Version="8.0.0" />
+
+    <!-- Analyzer pack referenced by Preset.Build.props; PrivateAssets="all"
+         there keeps all of these out of the published package graph. -->
+    <PackageVersion Include="Microsoft.CodeAnalysis.NetAnalyzers" Version="11.0.100" />
+    <PackageVersion Include="SonarAnalyzer.CSharp" Version="10.37.0.15768" />
+    <PackageVersion Include="Meziantou.Analyzer" Version="3.0.342" />
+    <PackageVersion Include="Roslynator.Analyzers" Version="5.0.1" />
+    <PackageVersion Include="AsyncFixer" Version="2.1.0" />
+    <PackageVersion Include="CSharpier.MsBuild" Version="1.4.1" />
+  </ItemGroup>
+</Project>

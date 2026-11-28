@@ -1,0 +1,4 @@
+{
+  "$schema": "https://unpkg.com/csharpier/schema.json",
+  "printWidth": 100
+}

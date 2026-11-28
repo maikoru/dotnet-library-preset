@@ -1,0 +1,32 @@
+# Normalize line endings across all platforms for this repo's own checkout.
+# Text files are stored as LF; Git converts on checkout only where a
+# platform/tool needs it. Keeping the working tree byte-stable under
+# core.autocrlf=true is what makes vendored-file comparison trustworthy.
+* text=auto eol=lf
+
+# Source / config — always LF.
+*.cs        text eol=lf
+*.razor     text eol=lf
+*.css       text eol=lf
+*.ts        text eol=lf
+*.js        text eol=lf
+*.ps1       text eol=lf
+*.json      text eol=lf
+*.csproj    text eol=lf
+*.props     text eol=lf
+*.targets   text eol=lf
+*.md        text eol=lf
+*.editorconfig text eol=lf
+
+# Binary assets — never touch.
+*.png       binary
+*.jpg       binary
+*.jpeg      binary
+*.gif       binary
+*.ico       binary
+*.woff      binary
+*.woff2     binary
+*.ttf       binary
+*.otf       binary
+*.eot       binary
+*.pdf       binary

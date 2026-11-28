@@ -1,0 +1,69 @@
+<Project>
+  <!-- Shared MSBuild settings for MaiKoru .NET libraries. Every library repo
+       imports this file from its own Directory.Build.props; repo identity
+       (authors, package URLs, license, target frameworks) stays in that
+       import-side file, so the shared part can be vendored unchanged.
+       Package versions come from Preset.PackageVersions.props next to this
+       file; references below are version-free by design (Central Package
+       Management resolves them). -->
+
+  <PropertyGroup>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+
+    <!-- Style and analyzer findings are findings, not suggestions to ignore:
+         a warning that survives review becomes an error at the next build. -->
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+
+    <!-- IDE style rules in .editorconfig gate the build, not just the editor.
+         Severities there stay at :suggestion unless an explicit
+         dotnet_diagnostic.IDExxxx.severity promotes them; the ones promoted to
+         error mark conventions the codebase already follows 100%, so a
+         failure means a new file drifted, not that cleanup is owed. -->
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+
+    <!-- The released version is computed from the latest git tag
+         (v1.0.0 -> 1.0.0) by MinVer (referenced below); project files never
+         carry a hardcoded version. -->
+    <MinVerTagPrefix>v</MinVerTagPrefix>
+
+    <!-- Source Link (built into the SDK): links symbols to the exact commit on GitHub. -->
+    <PublishRepositoryUrl>true</PublishRepositoryUrl>
+    <EmbedUntrackedSources>true</EmbedUntrackedSources>
+    <IncludeSymbols>true</IncludeSymbols>
+    <SymbolPackageFormat>snupkg</SymbolPackageFormat>
+    <ContinuousIntegrationBuild Condition="'$(GITHUB_ACTIONS)' == 'true'"
+      >true</ContinuousIntegrationBuild>
+  </PropertyGroup>
+
+  <PropertyGroup Label="Formatting">
+    <!-- CSharpier owns layout; it runs on build in Release and CI. Debug skips
+         it so local builds and hot reload stay fast and files format from the
+         editor instead. The width is pinned in .csharpierrc.json; per-repo
+         file exclusions live in that repo's own .csharpierignore, which the
+         preset does not manage. -->
+    <CSharpier_Bypass Condition="'$(CSharpier_Bypass)' == '' and '$(Configuration)' != 'Release'"
+      >true</CSharpier_Bypass>
+  </PropertyGroup>
+
+  <ItemGroup Label="Analyzers">
+    <!-- Adopted after measured trials: every package below found real issues
+         in MaiKoru .NET libraries; severities are triaged in .editorconfig
+         with a rationale per rule. PrivateAssets="all" is explicit on each
+         item so no analyzer ever leaks as a package dependency of the
+         published libraries. Roslynator.CodeFixes is deliberately absent:
+         IDE-only fixers, zero build signal. -->
+    <PackageReference Include="Microsoft.CodeAnalysis.NetAnalyzers" PrivateAssets="all" />
+    <PackageReference Include="SonarAnalyzer.CSharp" PrivateAssets="all" />
+    <PackageReference Include="Meziantou.Analyzer" PrivateAssets="all" />
+    <PackageReference Include="Roslynator.Analyzers" PrivateAssets="all" />
+    <PackageReference Include="AsyncFixer" PrivateAssets="all" />
+    <PackageReference Include="CSharpier.MsBuild" PrivateAssets="all" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Build-time only: sets Version from git tags for every project; not a package dependency. -->
+    <PackageReference Include="MinVer" PrivateAssets="all" />
+  </ItemGroup>
+</Project>
